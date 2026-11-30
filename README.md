@@ -27,14 +27,14 @@ CCL_Project/
 
 ## Setup & Usage
 
-This project is split between the **Dashboard server** (run inside your **VirtualBox VM**) and the **Monitor agent** (run locally from **VS Code**).
+This project is split between the **Cloud machine (AWS EC2)** running the Dashboard server and your **Host machine (VirtualBox VM / VS Code)** running the Monitor agent.
 
-### 1. Run in VirtualBox (VM — Dashboard Server)
+### 1. Run on AWS EC2 (Cloud Machine — Dashboard Server)
 
-Inside your VirtualBox virtual machine:
+On your AWS EC2 instance:
 
-1. Ensure your VM network allows incoming traffic on port `5000` (use **Bridged Adapter**, or **NAT** with a port-forwarding rule mapping host port `5000` to guest port `5000`).
-2. Install Flask and start the dashboard server:
+1. In the AWS Console, update your EC2 instance's **Security Group** inbound rules to allow **Custom TCP** on port `5000` (source `0.0.0.0/0` or your host IP).
+2. SSH into your EC2 instance, install Flask, and start the dashboard server:
 
    ```bash
    pip install flask
@@ -44,37 +44,35 @@ Inside your VirtualBox virtual machine:
    python app.py
    ```
 
-The dashboard listens on `http://0.0.0.0:5000`. Note your VM's IP address (e.g., via `ip addr` or `hostname -I`), or use `localhost` if you set up NAT port forwarding.
+The dashboard listens on `http://0.0.0.0:5000` and is accessible at `http://<YOUR_EC2_PUBLIC_IP>:5000`.
 
-### 2. Run in VS Code (Local Machine — Monitor Agent)
+### 2. Run in VirtualBox / VS Code (Host Machine — Monitor Agent)
 
-On your host machine in VS Code:
+On your VirtualBox VM or local host in VS Code:
 
 1. Open the `CCL_Project` folder in VS Code and open the integrated terminal (`Ctrl+`` `).
 2. Add the URLs you want to monitor in `monitor/sites.txt` (one URL per line).
-3. Install `requests`, point `SERVER_URL` to your VirtualBox VM, and run the monitor:
+3. Install `requests`, point `SERVER_URL` to your AWS EC2 public IP, and run the monitor:
+
+   **Bash (VirtualBox VM / Linux / macOS):**
+   ```bash
+   pip install requests
+   cd monitor
+   export SERVER_URL="http://<YOUR_EC2_PUBLIC_IP>:5000/api/report"
+   export API_KEY="your-secret-key"
+   python monitor.py
+   ```
 
    **PowerShell (Windows):**
    ```powershell
    pip install requests
    cd monitor
-   $env:SERVER_URL = "http://<VM_IP>:5000/api/report"
+   $env:SERVER_URL = "http://<YOUR_EC2_PUBLIC_IP>:5000/api/report"
    $env:API_KEY = "your-secret-key"
    python monitor.py
    ```
 
-   **Bash (Linux/macOS):**
-   ```bash
-   pip install requests
-   cd monitor
-   export SERVER_URL="http://<VM_IP>:5000/api/report"
-   export API_KEY="your-secret-key"
-   python monitor.py
-   ```
-
-   *(If using VirtualBox NAT port forwarding on port `5000`, replace `<VM_IP>` with `localhost`.)*
-
-4. Open `http://<VM_IP>:5000` (or `http://localhost:5000`) in your browser to view the live dashboard.
+4. Open `http://<YOUR_EC2_PUBLIC_IP>:5000` in your browser to view the live dashboard.
 
 ---
 
