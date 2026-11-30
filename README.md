@@ -23,35 +23,60 @@ CCL_Project/
 - **CSV Export**: Download all recorded check history via `GET /export.csv`.
 - **Authenticated Reporting**: Protects `POST /api/report` with an `X-API-Key` header.
 
+---
+
 ## Setup & Usage
 
-### 1. Start the Dashboard
+This project is split between the **Dashboard server** (run inside your **VirtualBox VM**) and the **Monitor agent** (run locally from **VS Code**).
 
-Install Flask and run the dashboard server:
+### 1. Run in VirtualBox (VM — Dashboard Server)
 
-```bash
-pip install flask
-cd dashboard
-# Optional: set a shared secret (defaults to "change-me-secret")
-export API_KEY="your-secret-key"
-python app.py
-```
+Inside your VirtualBox virtual machine:
 
-The dashboard listens on `http://0.0.0.0:5000`.
+1. Ensure your VM network allows incoming traffic on port `5000` (use **Bridged Adapter**, or **NAT** with a port-forwarding rule mapping host port `5000` to guest port `5000`).
+2. Install Flask and start the dashboard server:
 
-### 2. Configure & Run the Monitor
+   ```bash
+   pip install flask
+   cd dashboard
+   # Optional: set a shared secret (defaults to "change-me-secret")
+   export API_KEY="your-secret-key"
+   python app.py
+   ```
 
-Add the URLs you want to monitor to `monitor/sites.txt` (one URL per line). Then install `requests` and start the monitor:
+The dashboard listens on `http://0.0.0.0:5000`. Note your VM's IP address (e.g., via `ip addr` or `hostname -I`), or use `localhost` if you set up NAT port forwarding.
 
-```bash
-pip install requests
-cd monitor
-export SERVER_URL="http://localhost:5000/api/report"
-export API_KEY="your-secret-key"
-python monitor.py
-```
+### 2. Run in VS Code (Local Machine — Monitor Agent)
 
-On Windows PowerShell, set environment variables with `$env:SERVER_URL="..."` and `$env:API_KEY="..."`.
+On your host machine in VS Code:
+
+1. Open the `CCL_Project` folder in VS Code and open the integrated terminal (`Ctrl+`` `).
+2. Add the URLs you want to monitor in `monitor/sites.txt` (one URL per line).
+3. Install `requests`, point `SERVER_URL` to your VirtualBox VM, and run the monitor:
+
+   **PowerShell (Windows):**
+   ```powershell
+   pip install requests
+   cd monitor
+   $env:SERVER_URL = "http://<VM_IP>:5000/api/report"
+   $env:API_KEY = "your-secret-key"
+   python monitor.py
+   ```
+
+   **Bash (Linux/macOS):**
+   ```bash
+   pip install requests
+   cd monitor
+   export SERVER_URL="http://<VM_IP>:5000/api/report"
+   export API_KEY="your-secret-key"
+   python monitor.py
+   ```
+
+   *(If using VirtualBox NAT port forwarding on port `5000`, replace `<VM_IP>` with `localhost`.)*
+
+4. Open `http://<VM_IP>:5000` (or `http://localhost:5000`) in your browser to view the live dashboard.
+
+---
 
 ## API Endpoints
 
